@@ -1,7 +1,7 @@
 import { Injectable, signal, computed, WritableSignal } from '@angular/core';
-import { initializeApp } from 'firebase/app';
-import { getDatabase, ref, onValue, set, update, query, orderByChild, startAt } from 'firebase/database';
-import { firebaseConfig } from '../firebase.config';
+import { ref, onValue, set, update, query, orderByChild, startAt } from 'firebase/database';
+import { onAuthStateChanged } from 'firebase/auth';
+import { db, auth } from '../firebase';
 
 export interface LiveData { temp: number; hum: number; }
 export interface Status { online: boolean; lastSeen: number; }
@@ -11,8 +11,9 @@ export interface HistoryPoint { temp: number; hum: number; ts: number; }
 
 @Injectable({ providedIn: 'root' })
 export class DeviceService {
-  private db = getDatabase(initializeApp(firebaseConfig));
+  private db = db;
   private basePath = 'devices/esp32_01';
+  private unsubs: (() => void)[] = [];
 
   live = signal<LiveData | null>(null);
   status = signal<Status | null>(null);
@@ -37,17 +38,32 @@ export class DeviceService {
   });
 
   constructor() {
-    this.listen('live', this.live);
-    this.listen('status', this.status);
-    this.listen('commands', this.commands);
-    this.listen('config', this.config);
+    onAuthStateChanged(auth, (user) => {
+      this.stopListening();
+      if (user) {
+        this.listen('live', this.live);
+        this.listen('status', this.status);
+        this.listen('commands', this.commands);
+        this.listen('config', this.config);
+      }
+    });
     setInterval(() => this.now.set(Date.now()), 5000);
   }
 
   private listen<T>(path: string, target: WritableSignal<T | null>) {
-    onValue(ref(this.db, `${this.basePath}/${path}`), (snap) => {
+    const unsub = onValue(ref(this.db, `${this.basePath}/${path}`), (snap) => {
       target.set(snap.val());
     });
+    this.unsubs.push(unsub);
+  }
+
+  private stopListening() {
+    this.unsubs.forEach((u) => u());
+    this.unsubs = [];
+    this.live.set(null);
+    this.status.set(null);
+    this.commands.set(null);
+    this.config.set(null);
   }
 
   setRelay(on: boolean) {

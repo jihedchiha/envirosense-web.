@@ -1,14 +1,17 @@
 <header class="header">
   <div>
     <h1>EnviroSense</h1>
-    <p>Salle 1 · ESP32</p>
+    <p>Salle 1 · ESP32 · {{ authService.user()?.email }}</p>
   </div>
-  <div class="status" [class.online]="device.isOnline()">
-    <span class="dot"></span>
-    {{ device.isOnline() ? 'En ligne' : 'Hors ligne' }}
-    @if (device.lastSeenText()) {
-      <small>· {{ device.lastSeenText() }}</small>
-    }
+  <div class="header-right">
+    <div class="status" [class.online]="device.isOnline()">
+      <span class="dot"></span>
+      {{ device.isOnline() ? 'En ligne' : 'Hors ligne' }}
+      @if (device.lastSeenText()) {
+        <small>· {{ device.lastSeenText() }}</small>
+      }
+    </div>
+    <button type="button" class="logout" (click)="logout()">Déconnexion</button>
   </div>
 </header>
 

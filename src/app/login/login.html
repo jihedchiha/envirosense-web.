@@ -1,0 +1,23 @@
+<div class="box">
+  <h1>EnviroSense</h1>
+  <p class="sub">Connecte-toi pour accéder au dashboard</p>
+
+  <form (ngSubmit)="submit()">
+    <label>
+      Email
+      <input type="email" name="email" [(ngModel)]="email" autocomplete="email" />
+    </label>
+    <label>
+      Mot de passe
+      <input type="password" name="password" [(ngModel)]="password" autocomplete="current-password" />
+    </label>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button type="submit" [disabled]="loading()">
+      {{ loading() ? 'Connexion...' : 'Se connecter' }}
+    </button>
+  </form>
+</div>

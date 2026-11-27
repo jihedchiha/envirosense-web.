@@ -87,3 +87,16 @@
 .btn.btn-off { background: #e5484d; }
 .btn:disabled { background: #2a3245; color: #8a94a6; cursor: not-allowed; }
 .error { color: #e5484d; font-size: 13px; }
+
+/* ---- Déconnexion ---- */
+.header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.logout {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #2a3245;
+  background: transparent;
+  color: #c3cad6;
+  font-size: 14px;
+  cursor: pointer;
+}
+.logout:hover { border-color: #e5484d; color: #ff9592; }
