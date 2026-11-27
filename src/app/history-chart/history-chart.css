@@ -1,0 +1,31 @@
+:host {
+  grid-column: 1 / -1;
+  background: #1b2130;
+  border: 1px solid #2a3245;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.label { color: #8a94a6; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+
+.toggle { display: flex; background: #11151f; border-radius: 10px; padding: 4px; }
+.toggle button {
+  padding: 6px 14px; border: none; border-radius: 8px;
+  background: transparent; color: #8a94a6; font-size: 14px; cursor: pointer;
+}
+.toggle button.active { background: #4c8dff; color: #fff; }
+
+.chart-box { position: relative; height: 320px; }
+
+.empty { margin: 0; text-align: center; color: #8a94a6; font-size: 14px; }
+
+.seed {
+  align-self: flex-start;
+  padding: 8px 14px; border: 1px dashed #4c8dff; border-radius: 10px;
+  background: transparent; color: #4c8dff; font-size: 13px; cursor: pointer;
+}
+.seed:disabled { opacity: 0.5; cursor: wait; }

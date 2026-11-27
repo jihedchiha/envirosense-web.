@@ -1,0 +1,118 @@
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject, isDevMode, signal } from '@angular/core';
+import { Chart, registerables } from 'chart.js';
+import { DeviceService, HistoryPoint } from '../services/device.service';
+
+Chart.register(...registerables);
+
+type Range = '1h' | '24h' | '7j';
+const RANGE_MS: Record<Range, number> = {
+  '1h': 3600000,
+  '24h': 86400000,
+  '7j': 7 * 86400000
+};
+
+@Component({
+  selector: 'app-history-chart',
+  imports: [],
+  templateUrl: './history-chart.html',
+  styleUrl: './history-chart.css'
+})
+export class HistoryChart implements AfterViewInit, OnDestroy {
+  @ViewChild('canvas') canvas!: ElementRef<HTMLCanvasElement>;
+
+  private device = inject(DeviceService);
+  private chart?: Chart;
+  private unsubscribe?: () => void;
+
+  ranges: Range[] = ['1h', '24h', '7j'];
+  range = signal<Range>('24h');
+  count = signal(0);
+  isDev = isDevMode();
+  seeding = signal(false);
+
+  ngAfterViewInit() {
+    this.createChart();
+    this.load();
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe?.();
+    this.chart?.destroy();
+  }
+
+  setRange(r: Range) {
+    this.range.set(r);
+    this.load();
+  }
+
+  async seed() {
+    this.seeding.set(true);
+    await this.device.seedFakeHistory();
+    this.seeding.set(false);
+  }
+
+  private load() {
+    this.unsubscribe?.();
+    const since = Date.now() - RANGE_MS[this.range()];
+    this.unsubscribe = this.device.watchHistory(since, (points) => this.updateChart(points));
+  }
+
+  private updateChart(points: HistoryPoint[]) {
+    if (!this.chart) return;
+    this.count.set(points.length);
+    this.chart.data.labels = points.map((p) => this.formatTime(p.ts));
+    this.chart.data.datasets[0].data = points.map((p) => p.temp);
+    this.chart.data.datasets[1].data = points.map((p) => p.hum);
+    this.chart.update();
+  }
+
+  private formatTime(ts: number) {
+    const d = new Date(ts);
+    if (this.range() === '7j') {
+      return d.toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+    return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  private createChart() {
+    const grid = '#2a3245';
+    const text = '#8a94a6';
+
+    this.chart = new Chart(this.canvas.nativeElement, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: 'Température (°C)',
+            data: [],
+            borderColor: '#ff8a4c',
+            backgroundColor: 'rgba(255, 138, 76, 0.15)',
+            fill: true,
+            yAxisID: 'yTemp'
+          },
+          {
+            label: 'Humidité (%)',
+            data: [],
+            borderColor: '#4c8dff',
+            backgroundColor: 'rgba(76, 141, 255, 0.1)',
+            fill: true,
+            yAxisID: 'yHum'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        elements: { line: { tension: 0.35, borderWidth: 2 }, point: { radius: 0, hoverRadius: 4 } },
+        plugins: { legend: { labels: { color: text } } },
+        scales: {
+          x: { ticks: { color: text, maxTicksLimit: 8 }, grid: { color: grid } },
+          yTemp: { position: 'left', ticks: { color: '#ff8a4c' }, grid: { color: grid } },
+          yHum: { position: 'right', ticks: { color: '#4c8dff' }, grid: { drawOnChartArea: false } }
+        }
+      }
+    });
+  }
+}

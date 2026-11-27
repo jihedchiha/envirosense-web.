@@ -1,9 +1,51 @@
 :host { display: block; max-width: 1000px; margin: 0 auto; padding: 32px 20px; }
 
-.header { margin-bottom: 28px; }
+/* ---- En-tête ---- */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
 .header h1 { margin: 0; font-size: 28px; }
 .header p { margin: 4px 0 0; color: #8a94a6; }
 
+/* ---- Badge En ligne / Hors ligne ---- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #1b2130;
+  border: 1px solid #2a3245;
+  color: #8a94a6;
+  font-size: 14px;
+}
+.status small { color: #6b7385; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #6b7385; }
+.status.online { color: #30a46c; border-color: #1f4d36; }
+.status.online .dot { background: #30a46c; animation: pulse 2s infinite; }
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(48, 164, 108, 0.6); }
+  70%  { box-shadow: 0 0 0 8px rgba(48, 164, 108, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(48, 164, 108, 0); }
+}
+
+/* ---- Alertes ---- */
+.alert {
+  padding: 14px 18px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+.alert.danger  { background: #2a1a1e; border: 1px solid #e5484d; color: #ff9592; }
+.alert.warning { background: #2a2416; border: 1px solid #f5a524; color: #ffcb6b; }
+
+/* ---- Grille et cartes ---- */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -27,6 +69,8 @@
 .value small { font-size: 18px; color: #8a94a6; }
 .value.on { color: #30a46c; }
 .hint { color: #8a94a6; font-size: 13px; }
+
+/* ---- Bouton ventilateur ---- */
 .btn {
   margin-top: 8px;
   padding: 12px;

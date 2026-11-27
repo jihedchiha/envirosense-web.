@@ -1,0 +1,22 @@
+<div class="top">
+  <span class="label">Historique</span>
+  <div class="toggle">
+    @for (r of ranges; track r) {
+      <button type="button" [class.active]="range() === r" (click)="setRange(r)">{{ r }}</button>
+    }
+  </div>
+</div>
+
+<div class="chart-box">
+  <canvas #canvas></canvas>
+</div>
+
+@if (count() === 0) {
+  <p class="empty">Aucune donnée sur cette période</p>
+}
+
+@if (isDev) {
+  <button type="button" class="seed" [disabled]="seeding()" (click)="seed()">
+    {{ seeding() ? 'Génération...' : 'Générer des données de test (dev)' }}
+  </button>
+}
