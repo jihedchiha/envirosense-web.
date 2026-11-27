@@ -1,0 +1,52 @@
+<header class="header">
+  <h1>EnviroSense</h1>
+  <p>Salle 1 · ESP32</p>
+</header>
+
+
+<main class="grid">
+  <div class="card" [class.danger]="tooHot()">
+    <span class="label">Température</span>
+    @if (device.live(); as live) {
+      <span class="value">{{ live.temp.toFixed(1) }}<small> °C</small></span>
+    } @else {
+      <span class="value">--</span>
+    }
+    @if (device.config(); as cfg) {
+      <span class="hint">Seuil : {{ cfg.tempMax }} °C</span>
+    }
+  </div>
+
+  <div class="card">
+    <span class="label">Humidité</span>
+    @if (device.live(); as live) {
+      <span class="value">{{ live.hum.toFixed(0) }}<small> %</small></span>
+    } @else {
+      <span class="value">--</span>
+    }
+  </div>
+
+<div class="card">
+  <span class="label">Ventilateur</span>
+  @if (device.commands(); as cmd) {
+    <span class="value" [class.on]="cmd.relay">{{ cmd.relay ? 'ON' : 'OFF' }}</span>
+
+    <button
+      class="btn"
+      [class.btn-off]="cmd.relay"
+      [disabled]="sending() || isAuto()"
+      (click)="toggleFan()">
+      {{ sending() ? 'Envoi...' : (cmd.relay ? 'Éteindre' : 'Allumer') }}
+    </button>
+  }
+  @if (device.config(); as cfg) {
+    <span class="hint">
+      Mode : {{ cfg.mode === 'auto' ? 'Automatique (contrôle par l’ESP32)' : 'Manuel' }}
+    </span>
+  }
+  @if (error()) {
+    <span class="error">{{ error() }}</span>
+  }
+</div>
+<app-settings-card />
+</main>

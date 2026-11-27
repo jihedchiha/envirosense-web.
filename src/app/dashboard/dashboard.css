@@ -1,0 +1,45 @@
+:host { display: block; max-width: 1000px; margin: 0 auto; padding: 32px 20px; }
+
+.header { margin-bottom: 28px; }
+.header h1 { margin: 0; font-size: 28px; }
+.header p { margin: 4px 0 0; color: #8a94a6; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: #1b2130;
+  border: 1px solid #2a3245;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.3s, background 0.3s;
+}
+.card.danger { border-color: #e5484d; background: #2a1a1e; }
+
+.label { color: #8a94a6; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+.value { font-size: 40px; font-weight: 600; }
+.value small { font-size: 18px; color: #8a94a6; }
+.value.on { color: #30a46c; }
+.hint { color: #8a94a6; font-size: 13px; }
+.btn {
+  margin-top: 8px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #30a46c;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, background 0.2s;
+}
+.btn:hover { opacity: 0.85; }
+.btn.btn-off { background: #e5484d; }
+.btn:disabled { background: #2a3245; color: #8a94a6; cursor: not-allowed; }
+.error { color: #e5484d; font-size: 13px; }
