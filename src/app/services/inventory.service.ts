@@ -1,0 +1,43 @@
+import { Injectable } from '@angular/core';
+import {
+  collection, addDoc, doc, getDoc, updateDoc, deleteDoc,
+  onSnapshot, query, orderBy
+} from 'firebase/firestore';
+import { firestore } from '../firebase';
+import { Device } from '../models/device.model';
+
+export type DeviceInput = Omit<Device, 'id' | 'createdAt'>;
+
+@Injectable({ providedIn: 'root' })
+export class InventoryService {
+  private col = collection(firestore, 'devices');
+
+  // READ : écoute toute la collection en temps réel
+  watchAll(callback: (devices: Device[]) => void) {
+    const q = query(this.col, orderBy('createdAt', 'desc'));
+    return onSnapshot(q, (snap) => {
+      callback(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Device) })));
+    });
+  }
+
+  // READ : un seul appareil
+  async getById(id: string): Promise<Device | null> {
+    const snap = await getDoc(doc(firestore, 'devices', id));
+    return snap.exists() ? { id: snap.id, ...(snap.data() as Device) } : null;
+  }
+
+  // CREATE
+  add(device: DeviceInput) {
+    return addDoc(this.col, { ...device, createdAt: Date.now() });
+  }
+
+  // UPDATE
+  update(id: string, data: DeviceInput) {
+    return updateDoc(doc(firestore, 'devices', id), { ...data });
+  }
+
+  // DELETE
+  delete(id: string) {
+    return deleteDoc(doc(firestore, 'devices', id));
+  }
+}
