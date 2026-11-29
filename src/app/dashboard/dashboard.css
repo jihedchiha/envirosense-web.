@@ -70,8 +70,8 @@
 .value.on { color: #30a46c; }
 .hint { color: #8a94a6; font-size: 13px; }
 
-/* ---- Bouton ventilateur ---- */
-.btn {
+/* ---- Bouton ventilateur (nom distinct de la classe globale .btn) ---- */
+.fan-btn {
   margin-top: 8px;
   padding: 12px;
   border: none;
@@ -83,20 +83,14 @@
   cursor: pointer;
   transition: opacity 0.2s, background 0.2s;
 }
-.btn:hover { opacity: 0.85; }
-.btn.btn-off { background: #e5484d; }
-.btn:disabled { background: #2a3245; color: #8a94a6; cursor: not-allowed; }
+.fan-btn:hover { opacity: 0.85; }
+.fan-btn.off { background: #e5484d; }
+.fan-btn:disabled { background: #2a3245; color: #8a94a6; cursor: not-allowed; }
 .error { color: #e5484d; font-size: 13px; }
 
-/* ---- Déconnexion ---- */
 .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.logout {
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid #2a3245;
-  background: transparent;
-  color: #c3cad6;
-  font-size: 14px;
-  cursor: pointer;
-}
-.logout:hover { border-color: #e5484d; color: #ff9592; }
+
+/* ---- Retour / chargement ---- */
+.back { margin-bottom: 20px; }
+.info { color: #8a94a6; text-align: center; padding: 40px 0; }
+code { font-size: 13px; }

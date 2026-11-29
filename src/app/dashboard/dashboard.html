@@ -1,75 +1,92 @@
-<header class="header">
-  <div>
-    <h1>EnviroSense</h1>
-    <p>Salle 1 · ESP32 · {{ authService.user()?.email }}</p>
-  </div>
-  <div class="header-right">
-    <div class="status" [class.online]="device.isOnline()">
-      <span class="dot"></span>
-      {{ device.isOnline() ? 'En ligne' : 'Hors ligne' }}
-      @if (device.lastSeenText()) {
-        <small>· {{ device.lastSeenText() }}</small>
+<a routerLink="/devices" class="btn ghost back">← Retour aux appareils</a>
+
+@if (loading()) {
+  <p class="info">Chargement de l'appareil…</p>
+} @else if (loadError()) {
+  <div class="alert danger">{{ loadError() }}</div>
+} @else if (info(); as d) {
+  <header class="header">
+    <div>
+      <h1>{{ d.name }}</h1>
+      <p>Salle {{ d.room }} · {{ d.city }} · <span class="badge">{{ d.rtdbId }}</span></p>
+    </div>
+    <div class="header-right">
+      <a [routerLink]="['/devices', d.id, 'edit']" class="btn ghost">Modifier</a>
+      <div class="status" [class.online]="device.isOnline()">
+        <span class="dot"></span>
+        {{ device.isOnline() ? 'En ligne' : 'Hors ligne' }}
+        @if (device.lastSeenText()) {
+          <small>· {{ device.lastSeenText() }}</small>
+        }
+      </div>
+    </div>
+  </header>
+
+  @if (device.ready() && !device.status() && !device.live()) {
+    <div class="alert warning">
+      Aucune donnée reçue sur <code>devices/{{ d.rtdbId }}</code>. Vérifie que l'ESP32 utilise bien cet ID.
+    </div>
+  }
+  @if (tooHot()) {
+    <div class="alert danger">
+      ⚠️ Température élevée : {{ device.live()?.temp }} °C (seuil {{ device.config()?.tempMax }} °C)
+    </div>
+  }
+  @if (device.status() && !device.isOnline()) {
+    <div class="alert warning">
+      L'ESP32 ne répond plus. Les valeurs affichées peuvent être anciennes.
+    </div>
+  }
+
+  <main class="grid">
+    <div class="card" [class.danger]="tooHot()">
+      <span class="label">Température</span>
+      @if (device.live(); as live) {
+        <span class="value">{{ live.temp.toFixed(1) }}<small> °C</small></span>
+      } @else {
+        <span class="value">--</span>
+      }
+      @if (device.config(); as cfg) {
+        <span class="hint">Seuil : {{ cfg.tempMax }} °C</span>
       }
     </div>
-   </div>
-</header>
 
-@if (tooHot()) {
-  <div class="alert danger">
-    ⚠️ Température élevée : {{ device.live()?.temp }} °C (seuil {{ device.config()?.tempMax }} °C)
-  </div>
+    <div class="card">
+      <span class="label">Humidité</span>
+      @if (device.live(); as live) {
+        <span class="value">{{ live.hum.toFixed(0) }}<small> %</small></span>
+      } @else {
+        <span class="value">--</span>
+      }
+    </div>
+
+    <div class="card">
+      <span class="label">Ventilateur</span>
+      @if (device.commands(); as cmd) {
+        <span class="value" [class.on]="cmd.relay">{{ cmd.relay ? 'ON' : 'OFF' }}</span>
+        <button
+          class="fan-btn"
+          [class.off]="cmd.relay"
+          [disabled]="sending() || isAuto()"
+          (click)="toggleFan()">
+          {{ sending() ? 'Envoi...' : (cmd.relay ? 'Éteindre' : 'Allumer') }}
+        </button>
+      } @else {
+        <span class="value">--</span>
+      }
+      @if (device.config(); as cfg) {
+        <span class="hint">
+          Mode : {{ cfg.mode === 'auto' ? 'Automatique (contrôle par l’ESP32)' : 'Manuel' }}
+        </span>
+      }
+      @if (error()) {
+        <span class="error">{{ error() }}</span>
+      }
+    </div>
+
+    <app-settings-card />
+
+    <!-- @Input : le graphique reçoit l'appareil à afficher -->
+    <app-history-chart [rtdbId]="d.rtdbId" />
+  </main>
 }
-@if (device.status() && !device.isOnline()) {
-  <div class="alert warning">
-    L'ESP32 ne répond plus. Les valeurs affichées peuvent être anciennes.
-  </div>
-}
-
-<main class="grid">
-  <div class="card" [class.danger]="tooHot()">
-    <span class="label">Température</span>
-    @if (device.live(); as live) {
-      <span class="value">{{ live.temp.toFixed(1) }}<small> °C</small></span>
-    } @else {
-      <span class="value">--</span>
-    }
-    @if (device.config(); as cfg) {
-      <span class="hint">Seuil : {{ cfg.tempMax }} °C</span>
-    }
-  </div>
-
-  <div class="card">
-    <span class="label">Humidité</span>
-    @if (device.live(); as live) {
-      <span class="value">{{ live.hum.toFixed(0) }}<small> %</small></span>
-    } @else {
-      <span class="value">--</span>
-    }
-  </div>
-
-  <div class="card">
-    <span class="label">Ventilateur</span>
-    @if (device.commands(); as cmd) {
-      <span class="value" [class.on]="cmd.relay">{{ cmd.relay ? 'ON' : 'OFF' }}</span>
-      <button
-        class="btn"
-        [class.btn-off]="cmd.relay"
-        [disabled]="sending() || isAuto()"
-        (click)="toggleFan()">
-        {{ sending() ? 'Envoi...' : (cmd.relay ? 'Éteindre' : 'Allumer') }}
-      </button>
-    }
-    @if (device.config(); as cfg) {
-      <span class="hint">
-        Mode : {{ cfg.mode === 'auto' ? 'Automatique (contrôle par l’ESP32)' : 'Manuel' }}
-      </span>
-    }
-    @if (error()) {
-      <span class="error">{{ error() }}</span>
-    }
-  </div>
-
-  <app-settings-card />
-
-  <app-history-chart />
-</main>

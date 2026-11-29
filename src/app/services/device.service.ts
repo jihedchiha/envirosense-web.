@@ -13,8 +13,12 @@ export interface HistoryPoint { temp: number; hum: number; ts: number; }
 @Injectable({ providedIn: 'root' })
 export class DeviceService {
   private db = db;
-  private basePath = 'devices/esp32_01';
   private unsubs: (() => void)[] = [];
+
+  // Appareil actuellement suivi (nœud devices/{rtdbId}), choisi par la page détail
+  readonly rtdbId = signal<string | null>(null);
+  // Passe à true dès que la Realtime Database a répondu une première fois
+  readonly ready = signal(false);
 
   live = signal<LiveData | null>(null);
   status = signal<Status | null>(null);
@@ -39,21 +43,45 @@ export class DeviceService {
   });
 
   constructor() {
-    onAuthStateChanged(auth, (user) => {
-      this.stopListening();
-      if (user) {
-        this.listen('live', this.live);
-        this.listen('status', this.status);
-        this.listen('commands', this.commands);
-        this.listen('config', this.config);
-      }
-    });
+    // Connexion / déconnexion de l'utilisateur : on relance (ou coupe) les écoutes
+    onAuthStateChanged(auth, () => this.restart());
     setInterval(() => this.now.set(Date.now()), 5000);
+  }
+
+  // Chemin du nœud de l'appareil suivi
+  private get basePath(): string {
+    const id = this.rtdbId();
+    if (!id) throw new Error('Aucun appareil sélectionné');
+    return `devices/${id}`;
+  }
+
+  // Appelé par la page détail : commence à suivre cet appareil
+  connect(rtdbId: string) {
+    if (this.rtdbId() === rtdbId) return; // déjà connecté, rien à refaire
+    this.rtdbId.set(rtdbId);
+    this.restart();
+  }
+
+  // Appelé quand on quitte la page détail : arrête toutes les écoutes
+  disconnect() {
+    this.rtdbId.set(null);
+    this.restart();
+  }
+
+  // Coupe les anciennes écoutes, puis écoute le nouvel appareil si on est connecté
+  private restart() {
+    this.stopListening();
+    if (!auth.currentUser || !this.rtdbId()) return;
+    this.listen('live', this.live);
+    this.listen('status', this.status);
+    this.listen('commands', this.commands);
+    this.listen('config', this.config);
   }
 
   private listen<T>(path: string, target: WritableSignal<T | null>) {
     const unsub = onValue(ref(this.db, `${this.basePath}/${path}`), (snap) => {
       target.set(snap.val());
+      this.ready.set(true);
     });
     this.unsubs.push(unsub);
   }
@@ -61,6 +89,7 @@ export class DeviceService {
   private stopListening() {
     this.unsubs.forEach((u) => u());
     this.unsubs = [];
+    this.ready.set(false);
     this.live.set(null);
     this.status.set(null);
     this.commands.set(null);
@@ -75,9 +104,10 @@ export class DeviceService {
     return update(ref(this.db, `${this.basePath}/config`), cfg);
   }
 
-  watchHistory(sinceMs: number, callback: (points: HistoryPoint[]) => void) {
+  // L'historique reçoit l'rtdbId en paramètre : le graphique dit lui-même quel appareil il affiche
+  watchHistory(rtdbId: string, sinceMs: number, callback: (points: HistoryPoint[]) => void) {
     const q = query(
-      ref(this.db, `${this.basePath}/history`),
+      ref(this.db, `devices/${rtdbId}/history`),
       orderByChild('ts'),
       startAt(sinceMs)
     );
@@ -90,7 +120,7 @@ export class DeviceService {
     });
   }
 
-  seedFakeHistory() {
+  seedFakeHistory(rtdbId: string) {
     const data: Record<string, HistoryPoint> = {};
     const now = Date.now();
     const step = 15 * 60 * 1000;
@@ -105,6 +135,6 @@ export class DeviceService {
       };
     }
     // update() AJOUTE les points sans toucher aux autres (set() effacerait tout l'historique réel)
-    return update(ref(this.db, `${this.basePath}/history`), data);
+    return update(ref(this.db, `devices/${rtdbId}/history`), data);
   }
 }

@@ -1,4 +1,7 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject, isDevMode, signal } from '@angular/core';
+import {
+  AfterViewInit, Component, ElementRef, Input, OnChanges, OnDestroy, SimpleChanges,
+  ViewChild, inject, isDevMode, signal
+} from '@angular/core';
 import { Chart, registerables } from 'chart.js';
 import { DeviceService, HistoryPoint } from '../services/device.service';
 
@@ -17,8 +20,11 @@ const RANGE_MS: Record<Range, number> = {
   templateUrl: './history-chart.html',
   styleUrl: './history-chart.css'
 })
-export class HistoryChart implements AfterViewInit, OnDestroy {
+export class HistoryChart implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('canvas') canvas!: ElementRef<HTMLCanvasElement>;
+
+  // Nœud Realtime Database de l'appareil à afficher, fourni par le Dashboard
+  @Input({ required: true }) rtdbId!: string;
 
   private device = inject(DeviceService);
   private chart?: Chart;
@@ -36,6 +42,11 @@ export class HistoryChart implements AfterViewInit, OnDestroy {
     this.load();
   }
 
+  // Si on passe à un autre appareil sans quitter la page, on recharge l'historique
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['rtdbId'] && this.chart) this.load();
+  }
+
   ngOnDestroy() {
     this.unsubscribe?.();
     this.chart?.destroy();
@@ -50,7 +61,7 @@ export class HistoryChart implements AfterViewInit, OnDestroy {
     this.seeding.set(true);
     this.seedError.set('');
     try {
-      await this.device.seedFakeHistory();
+      await this.device.seedFakeHistory(this.rtdbId);
     } catch (e) {
       console.error(e);
       this.seedError.set('Impossible de générer les données de test');
@@ -62,7 +73,7 @@ export class HistoryChart implements AfterViewInit, OnDestroy {
   private load() {
     this.unsubscribe?.();
     const since = Date.now() - RANGE_MS[this.range()];
-    this.unsubscribe = this.device.watchHistory(since, (points) => this.updateChart(points));
+    this.unsubscribe = this.device.watchHistory(this.rtdbId, since, (points) => this.updateChart(points));
   }
 
   private updateChart(points: HistoryPoint[]) {
