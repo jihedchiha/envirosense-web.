@@ -29,3 +29,4 @@
   background: transparent; color: #4c8dff; font-size: 13px; cursor: pointer;
 }
 .seed:disabled { opacity: 0.5; cursor: wait; }
+.seed-error { margin: 0; color: #ff9592; font-size: 13px; }

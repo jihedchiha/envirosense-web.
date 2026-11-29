@@ -104,6 +104,7 @@ export class DeviceService {
         ts
       };
     }
-    return set(ref(this.db, `${this.basePath}/history`), data);
+    // update() AJOUTE les points sans toucher aux autres (set() effacerait tout l'historique réel)
+    return update(ref(this.db, `${this.basePath}/history`), data);
   }
 }

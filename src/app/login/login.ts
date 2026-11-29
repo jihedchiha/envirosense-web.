@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { FirebaseError } from 'firebase/app';
 import { AuthService } from '../services/auth.service';
 
 @Component({
@@ -28,8 +29,8 @@ export class Login {
     try {
       await this.authService.login(this.email, this.password);
       await this.router.navigateByUrl('/');
-    } catch (e: any) {
-      this.error.set(this.errorMessage(e?.code));
+    } catch (e) {
+      this.error.set(this.errorMessage(e instanceof FirebaseError ? e.code : undefined));
     } finally {
       this.loading.set(false);
     }

@@ -29,6 +29,7 @@ export class HistoryChart implements AfterViewInit, OnDestroy {
   count = signal(0);
   isDev = isDevMode();
   seeding = signal(false);
+  seedError = signal('');
 
   ngAfterViewInit() {
     this.createChart();
@@ -47,8 +48,15 @@ export class HistoryChart implements AfterViewInit, OnDestroy {
 
   async seed() {
     this.seeding.set(true);
-    await this.device.seedFakeHistory();
-    this.seeding.set(false);
+    this.seedError.set('');
+    try {
+      await this.device.seedFakeHistory();
+    } catch (e) {
+      console.error(e);
+      this.seedError.set('Impossible de générer les données de test');
+    } finally {
+      this.seeding.set(false);
+    }
   }
 
   private load() {
