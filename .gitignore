@@ -45,3 +45,6 @@ Thumbs.db
 
 # Config Firebase (ne pas publier)
 src/app/firebase.config.ts
+
+# Clé API OpenWeatherMap (ne pas publier)
+src/app/weather.config.ts

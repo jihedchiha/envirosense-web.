@@ -6,10 +6,11 @@ import { InventoryService } from '../services/inventory.service';
 import { Device } from '../models/device.model';
 import { SettingsCard } from '../settings-card/settings-card';
 import { HistoryChart } from '../history-chart/history-chart';
+import { WeatherWidget } from '../weather-widget/weather-widget';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, SettingsCard, HistoryChart],
+  imports: [RouterLink, SettingsCard, HistoryChart, WeatherWidget],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })

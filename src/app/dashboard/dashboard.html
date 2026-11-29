@@ -86,6 +86,12 @@
 
     <app-settings-card />
 
+    <!-- API externe 1 : la ville vient de la fiche Firestore, les mesures de l'ESP32 -->
+    <app-weather-widget
+      [city]="d.city"
+      [indoorTemp]="device.live()?.temp ?? null"
+      [indoorHum]="device.live()?.hum ?? null" />
+
     <!-- @Input : le graphique reçoit l'appareil à afficher -->
     <app-history-chart [rtdbId]="d.rtdbId" />
   </main>

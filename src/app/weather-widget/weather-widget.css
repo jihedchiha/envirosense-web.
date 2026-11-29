@@ -1,0 +1,27 @@
+:host {
+  grid-column: 1 / -1;
+  display: flex; flex-direction: column; gap: 14px;
+  background: #1b2130; border: 1px solid #2a3245; border-radius: 16px; padding: 24px;
+}
+
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.label { color: #8a94a6; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+.source { color: #6b7385; font-size: 12px; }
+
+.content { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: center; }
+.now { display: flex; align-items: center; gap: 8px; }
+.now > div { display: flex; flex-direction: column; gap: 2px; }
+.now img { margin: -10px; }
+.value { font-size: 36px; font-weight: 600; }
+.value small { font-size: 16px; color: #8a94a6; }
+.desc { text-transform: capitalize; color: #c3cad6; }
+
+.details { display: flex; gap: 24px; }
+.details div, .compare { display: flex; flex-direction: column; gap: 2px; }
+.details strong, .compare strong { font-size: 18px; }
+.compare strong.warm { color: #ff8a4c; }
+.compare strong.cold { color: #4c8dff; }
+
+.hint { color: #8a94a6; font-size: 13px; }
+.info { margin: 0; color: #8a94a6; }
+.error-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: #ff9592; }

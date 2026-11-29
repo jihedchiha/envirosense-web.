@@ -1,0 +1,46 @@
+<div class="top">
+  <span class="label">Météo extérieure · {{ city }}</span>
+  <small class="source">OpenWeatherMap</small>
+</div>
+
+@if (loading()) {
+  <p class="info">Chargement de la météo…</p>
+} @else if (error()) {
+  <div class="error-box">
+    <span>{{ error() }}</span>
+    <button type="button" class="btn ghost" (click)="load()">Réessayer</button>
+  </div>
+} @else if (weather(); as w) {
+  <div class="content">
+    <div class="now">
+      <img [src]="w.iconUrl" [alt]="w.description" width="80" height="80" />
+      <div>
+        <span class="value">{{ w.temp | number: '1.0-1' }}<small> °C</small></span>
+        <span class="desc">{{ w.description }}</span>
+        <span class="hint">Ressenti {{ w.feelsLike | number: '1.0-0' }} °C · {{ w.city }}, {{ w.country }}</span>
+      </div>
+    </div>
+
+    <div class="details">
+      <div><span class="hint">Humidité</span><strong>{{ w.humidity }} %</strong></div>
+      <div><span class="hint">Vent</span><strong>{{ w.windKmh }} km/h</strong></div>
+    </div>
+
+    <!-- Comparaison intérieur (ESP32) / extérieur (API) -->
+    <div class="compare">
+      <span class="hint">Intérieur vs extérieur</span>
+      @if (diff(indoorTemp, w.temp); as d) {
+        <strong [class.warm]="d > 0" [class.cold]="d < 0">
+          {{ d > 0 ? '+' : '' }}{{ d | number: '1.0-1' }} °C
+        </strong>
+      } @else if (indoorTemp !== null) {
+        <strong>Même température</strong>
+      } @else {
+        <strong>--</strong>
+      }
+      @if (indoorHum !== null) {
+        <span class="hint">Humidité : {{ indoorHum | number: '1.0-0' }} % dedans / {{ w.humidity }} % dehors</span>
+      }
+    </div>
+  </div>
+}
