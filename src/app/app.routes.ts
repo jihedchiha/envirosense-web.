@@ -1,10 +1,18 @@
 import { Routes } from '@angular/router';
-import { Dashboard } from './dashboard/dashboard';
-import { Login } from './login/login';
 import { authGuard, guestGuard } from './guards/auth.guard';
 
+// Lazy loading : chaque page est chargée seulement quand on y navigue.
+// Le bundle initial est plus léger (Chart.js n'est chargé qu'avec le dashboard).
 export const routes: Routes = [
-  { path: 'login', component: Login, canActivate: [guestGuard] },
-  { path: '', component: Dashboard, canActivate: [authGuard] },
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./login/login').then((m) => m.Login)
+  },
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard)
+  },
   { path: '**', redirectTo: '' }
 ];
