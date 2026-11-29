@@ -1,0 +1,54 @@
+<div class="top">
+  <span class="label">Qualité de l'air extérieur</span>
+  <small class="source">Open-Meteo</small>
+</div>
+
+@if (locationError) {
+  <p class="error-box">{{ locationError }}</p>
+} @else if (!coords) {
+  <p class="info">Recherche de la position de la ville…</p>
+} @else if (loading()) {
+  <p class="info">Chargement de la qualité de l'air…</p>
+} @else if (error()) {
+  <div class="error-box">
+    <span>{{ error() }}</span>
+    <button type="button" class="btn ghost" (click)="load()">Réessayer</button>
+  </div>
+} @else if (air(); as a) {
+  <div class="content">
+    @if (aqiLevel(); as lvl) {
+      <div class="index">
+        <span class="value">{{ a.aqi }}</span>
+        <span class="pill" [style.background]="lvl.color" [class.dark]="lvl.darkText">{{ lvl.label }}</span>
+        <span class="hint">
+          Indice européen · mesure de {{ formatTime(a.time) }}
+          @if (fallback) { · position via géocodage Open-Meteo }
+        </span>
+      </div>
+    }
+
+    <div class="pms">
+      @if (pm25Level(); as lvl) {
+        <div class="pm">
+          <span class="dot" [style.background]="lvl.color"></span>
+          <span class="hint">PM2.5</span>
+          <strong>{{ a.pm25 | number: '1.0-1' }} <small>µg/m³</small></strong>
+        </div>
+      }
+      @if (pm10Level(); as lvl) {
+        <div class="pm">
+          <span class="dot" [style.background]="lvl.color"></span>
+          <span class="hint">PM10</span>
+          <strong>{{ a.pm10 | number: '1.0-1' }} <small>µg/m³</small></strong>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Échelle des 6 niveaux, le niveau actuel est mis en avant -->
+  <div class="scale" role="img" [attr.aria-label]="'Niveau : ' + aqiLevel()?.label">
+    @for (l of levels; track l.label) {
+      <span [style.background]="l.color" [class.current]="l === aqiLevel()" [title]="l.label"></span>
+    }
+  </div>
+}

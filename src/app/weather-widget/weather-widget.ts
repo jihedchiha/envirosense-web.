@@ -1,7 +1,10 @@
-import { Component, Input, OnChanges, OnDestroy, SimpleChanges, inject, signal } from '@angular/core';
+import {
+  Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject, signal
+} from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { Weather, WeatherService } from '../services/weather.service';
+import { Coords } from '../services/air-quality.service';
 
 // Affiche la météo extérieure de la ville reçue en @Input,
 // et la compare aux mesures intérieures de l'ESP32 (aussi reçues en @Input).
@@ -18,6 +21,9 @@ export class WeatherWidget implements OnChanges, OnDestroy {
   @Input({ required: true }) city!: string;
   @Input() indoorTemp: number | null = null;
   @Input() indoorHum: number | null = null;
+
+  // Prévient le parent des coordonnées de la ville (null si la météo a échoué)
+  @Output() located = new EventEmitter<Coords | null>();
 
   weather = signal<Weather | null>(null);
   loading = signal(false);
@@ -41,10 +47,12 @@ export class WeatherWidget implements OnChanges, OnDestroy {
       next: (w) => {
         this.weather.set(w);
         this.loading.set(false);
+        this.located.emit({ lat: w.lat, lon: w.lon });
       },
       error: (e: Error) => {
         this.error.set(e.message);
         this.loading.set(false);
+        this.located.emit(null);
       }
     });
   }

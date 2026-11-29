@@ -90,7 +90,14 @@
     <app-weather-widget
       [city]="d.city"
       [indoorTemp]="device.live()?.temp ?? null"
-      [indoorHum]="device.live()?.hum ?? null" />
+      [indoorHum]="device.live()?.hum ?? null"
+      (located)="onLocated($event)" />
+
+    <!-- API externe 2 : coordonnées de la météo (@Output -> parent -> @Input), sinon géocodage -->
+    <app-air-quality
+      [coords]="coords()"
+      [fallback]="coordsFromFallback()"
+      [locationError]="coordsError()" />
 
     <!-- @Input : le graphique reçoit l'appareil à afficher -->
     <app-history-chart [rtdbId]="d.rtdbId" />
