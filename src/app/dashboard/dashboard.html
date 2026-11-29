@@ -24,7 +24,7 @@
 
   @if (device.ready() && !device.status() && !device.live()) {
     <div class="alert warning">
-      Aucune donnée reçue sur <code>devices/{{ d.rtdbId }}</code>. Vérifie que l'ESP32 utilise bien cet ID.
+      Aucune mesure en direct : l'ESP32 <code>{{ d.rtdbId }}</code> n'envoie pas de données actuellement.
     </div>
   }
   @if (tooHot()) {

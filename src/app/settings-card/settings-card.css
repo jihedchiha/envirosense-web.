@@ -36,4 +36,5 @@ input:focus { outline: none; border-color: #4c8dff; }
 .save:disabled { background: #2a3245; color: #8a94a6; cursor: not-allowed; }
 
 .success { color: #30a46c; font-size: 13px; }
+.hint { color: #ffcb6b; font-size: 13px; }
 .error { color: #e5484d; font-size: 13px; }

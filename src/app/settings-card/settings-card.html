@@ -1,4 +1,7 @@
 <span class="label">Réglages</span>
+@if (noConfig()) {
+  <span class="hint">Aucune configuration pour cet appareil : enregistre pour créer les valeurs par défaut.</span>
+}
 
 <label class="field">
   <span>Seuil de température (°C)</span>

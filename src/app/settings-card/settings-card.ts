@@ -1,6 +1,9 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DeviceService, Config } from '../services/device.service';
 
+// Réglages proposés quand l'appareil n'a pas encore de config
+const DEFAULT_CONFIG: Config = { tempMax: 30, mode: 'manual' };
+
 @Component({
   selector: 'app-settings-card',
   imports: [],
@@ -10,26 +13,30 @@ import { DeviceService, Config } from '../services/device.service';
 export class SettingsCard {
   private device = inject(DeviceService);
 
-  tempMax = signal(30);
-  mode = signal<Config['mode']>('manual');
+  tempMax = signal(DEFAULT_CONFIG.tempMax);
+  mode = signal<Config['mode']>(DEFAULT_CONFIG.mode);
   saving = signal(false);
   message = signal('');
   error = signal('');
 
   isValid = computed(() => this.tempMax() >= 10 && this.tempMax() <= 50);
 
+  // L'appareil a répondu mais n'a encore aucune config dans la Realtime Database
+  noConfig = computed(() => this.device.ready() && !this.device.config());
+
   isDirty = computed(() => {
     const cfg = this.device.config();
-    return !!cfg && (cfg.tempMax !== this.tempMax() || cfg.mode !== this.mode());
+    if (!cfg) return this.noConfig(); // pas de config : on peut enregistrer les valeurs par défaut
+    return cfg.tempMax !== this.tempMax() || cfg.mode !== this.mode();
   });
 
   constructor() {
     effect(() => {
+      // Valeurs de la config si elle existe, sinon valeurs par défaut
+      // (évite de garder les réglages de l'appareil précédent)
       const cfg = this.device.config();
-      if (cfg) {
-        this.tempMax.set(cfg.tempMax);
-        this.mode.set(cfg.mode);
-      }
+      this.tempMax.set(cfg?.tempMax ?? DEFAULT_CONFIG.tempMax);
+      this.mode.set(cfg?.mode ?? DEFAULT_CONFIG.mode);
     });
   }
 
