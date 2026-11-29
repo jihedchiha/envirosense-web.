@@ -1,10 +1,8 @@
 import { initializeApp } from 'firebase/app';
-import { getDatabase } from 'firebase/database';
 import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
 import { firebaseConfig } from './firebase.config';
 
+// Chargé au démarrage (guards, navbar) : seulement l'app et l'authentification.
+// La Realtime Database et Firestore sont dans firebase-data.ts, chargé à la demande.
 export const app = initializeApp(firebaseConfig);
-export const db = getDatabase(app);
 export const auth = getAuth(app);
-export const firestore = getFirestore(app);

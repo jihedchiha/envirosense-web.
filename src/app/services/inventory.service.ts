@@ -3,7 +3,7 @@ import {
   collection, addDoc, doc, getDoc, updateDoc, deleteDoc,
   onSnapshot, query, orderBy
 } from 'firebase/firestore';
-import { firestore } from '../firebase';
+import { firestore } from '../firebase-data';
 import { Device } from '../models/device.model';
 
 export type DeviceInput = Omit<Device, 'id' | 'createdAt'>;

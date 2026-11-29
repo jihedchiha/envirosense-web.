@@ -1,7 +1,8 @@
 import { Injectable, signal, computed, WritableSignal } from '@angular/core';
 import { ref, onValue, set, update, query, orderByChild, startAt } from 'firebase/database';
 import { onAuthStateChanged } from 'firebase/auth';
-import { db, auth } from '../firebase';
+import { auth } from '../firebase';
+import { db } from '../firebase-data';
 
 export interface LiveData { temp: number; hum: number; }
 export interface Status { online: boolean; lastSeen: number; }
