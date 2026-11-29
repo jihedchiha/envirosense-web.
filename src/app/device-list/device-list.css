@@ -6,11 +6,5 @@
   gap: 16px;
 }
 
-.device { display: flex; flex-direction: column; gap: 8px; }
-.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.top h2 { margin: 0; font-size: 18px; word-break: break-word; }
-.meta { margin: 0; color: #8a94a6; font-size: 14px; }
-.desc { margin: 0; color: #c3cad6; font-size: 14px; }
-.actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
-
+.message { margin: 0 0 16px; }
 .info { grid-column: 1 / -1; color: #8a94a6; text-align: center; padding: 24px 0; }

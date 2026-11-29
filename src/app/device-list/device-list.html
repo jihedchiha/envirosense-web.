@@ -14,6 +14,10 @@
     [value]="search()"
     (input)="onSearch($event)" />
 
+  @if (actionError()) {
+    <p class="field-error message">{{ actionError() }}</p>
+  }
+
   @if (loading()) {
     <p class="info">Chargement…</p>
   } @else if (error()) {
@@ -21,20 +25,12 @@
   } @else {
     <div class="grid">
       @for (d of filtered(); track d.id) {
-        <article class="panel device">
-          <div class="top">
-            <h2>{{ d.name }}</h2>
-            <span class="badge">{{ d.rtdbId }}</span>
-          </div>
-          <p class="meta">Salle {{ d.room }} · {{ d.city }}</p>
-          @if (d.description) {
-            <p class="desc">{{ d.description }}</p>
-          }
-          <div class="actions">
-            <a [routerLink]="['/devices', d.id]" class="btn primary">Voir</a>
-            <a [routerLink]="['/devices', d.id, 'edit']" class="btn ghost">Modifier</a>
-          </div>
-        </article>
+        <!-- [device] / [deleting] = @Input ; (edit) / (delete) = @Output -->
+        <app-device-card
+          [device]="d"
+          [deleting]="deletingId() === d.id"
+          (edit)="onEdit($event)"
+          (delete)="onDelete($event)" />
       } @empty {
         <p class="info">
           @if (search()) {

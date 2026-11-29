@@ -1,0 +1,17 @@
+<article class="panel device" [class.deleting]="deleting">
+  <div class="top">
+    <h2>{{ device.name }}</h2>
+    <span class="badge">{{ device.rtdbId }}</span>
+  </div>
+  <p class="meta">Salle {{ device.room }} · {{ device.city }}</p>
+  @if (device.description) {
+    <p class="desc">{{ device.description }}</p>
+  }
+  <div class="actions">
+    <a [routerLink]="['/devices', device.id]" class="btn primary">Voir</a>
+    <button type="button" class="btn ghost" [disabled]="deleting" (click)="onEdit()">Modifier</button>
+    <button type="button" class="btn danger" [disabled]="deleting" (click)="onDelete()">
+      {{ deleting ? 'Suppression…' : 'Supprimer' }}
+    </button>
+  </div>
+</article>

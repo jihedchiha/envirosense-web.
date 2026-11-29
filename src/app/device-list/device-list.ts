@@ -1,21 +1,25 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { InventoryService } from '../services/inventory.service';
 import { Device } from '../models/device.model';
+import { DeviceCard } from '../device-card/device-card';
 
 @Component({
   selector: 'app-device-list',
-  imports: [RouterLink],
+  imports: [RouterLink, DeviceCard],
   templateUrl: './device-list.html',
   styleUrl: './device-list.css'
 })
 export class DeviceList {
   private inventory = inject(InventoryService);
+  private router = inject(Router);
 
   devices = signal<Device[]>([]);
   loading = signal(true);
   error = signal('');
+  actionError = signal('');
   search = signal('');
+  deletingId = signal<string | null>(null);
 
   // Filtrage côté client : se recalcule dès que la liste ou la recherche change
   filtered = computed(() => {
@@ -45,5 +49,29 @@ export class DeviceList {
 
   onSearch(event: Event) {
     this.search.set((event.target as HTMLInputElement).value);
+  }
+
+  // Reçu via @Output (edit) de DeviceCard
+  onEdit(device: Device) {
+    this.router.navigate(['/devices', device.id, 'edit']);
+  }
+
+  // Reçu via @Output (delete) de DeviceCard
+  async onDelete(device: Device) {
+    if (!device.id) return;
+    const ok = confirm(`Supprimer « ${device.name} » ?\nCette action est définitive.`);
+    if (!ok) return;
+
+    this.deletingId.set(device.id);
+    this.actionError.set('');
+    try {
+      // DELETE : onSnapshot retire ensuite la carte de la liste automatiquement
+      await this.inventory.delete(device.id);
+    } catch (e) {
+      console.error(e);
+      this.actionError.set(`Impossible de supprimer « ${device.name} », réessaie.`);
+    } finally {
+      this.deletingId.set(null);
+    }
   }
 }
