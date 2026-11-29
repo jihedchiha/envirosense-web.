@@ -1,0 +1,12 @@
+.nav {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 12px;
+  padding: 14px 24px;
+  background: #161b27;
+  border-bottom: 1px solid #2a3245;
+}
+.brand { font-weight: 700; font-size: 18px; }
+.links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.links a { color: #8a94a6; font-size: 15px; }
+.links a.active { color: #4c8dff; font-weight: 600; }
+.email { color: #6b7385; font-size: 13px; }
