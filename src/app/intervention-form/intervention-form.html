@@ -1,0 +1,57 @@
+<form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2>{{ editing ? "Modifier l'intervention" : 'Nouvelle intervention' }}</h2>
+
+  @if (devices.length === 0) {
+    <p class="hint">
+      Aucun appareil enregistré. <a routerLink="/devices/new">Ajoute d'abord un appareil</a>.
+    </p>
+  }
+
+  <label class="form-field" [class.invalid]="errorFor('deviceId')">
+    Appareil *
+    <select formControlName="deviceId">
+      <option value="" disabled>— Choisir un appareil —</option>
+      @for (d of devices; track d.id) {
+        <option [value]="d.id">{{ d.name }} ({{ d.room }})</option>
+      }
+    </select>
+    @if (errorFor('deviceId'); as msg) { <span class="field-error">{{ msg }}</span> }
+  </label>
+
+  <label class="form-field" [class.invalid]="errorFor('title')">
+    Titre *
+    <input formControlName="title" placeholder="Remplacement du capteur DHT22" />
+    @if (errorFor('title'); as msg) { <span class="field-error">{{ msg }}</span> }
+  </label>
+
+  <div class="row">
+    <label class="form-field" [class.invalid]="errorFor('date')">
+      Date *
+      <input type="date" formControlName="date" />
+      @if (errorFor('date'); as msg) { <span class="field-error">{{ msg }}</span> }
+    </label>
+
+    <label class="form-field">
+      Statut *
+      <select formControlName="status">
+        <option value="todo">À faire</option>
+        <option value="done">Terminée</option>
+      </select>
+    </label>
+  </div>
+
+  <label class="form-field" [class.invalid]="errorFor('description')">
+    Description
+    <textarea formControlName="description" rows="3" placeholder="Optionnel"></textarea>
+    @if (errorFor('description'); as msg) { <span class="field-error">{{ msg }}</span> }
+  </label>
+
+  <div class="actions">
+    @if (editing) {
+      <button type="button" class="btn ghost" (click)="cancel.emit()">Annuler</button>
+    }
+    <button type="submit" class="btn primary" [disabled]="saving || devices.length === 0">
+      {{ saving ? 'Enregistrement…' : (editing ? 'Enregistrer' : 'Ajouter') }}
+    </button>
+  </div>
+</form>

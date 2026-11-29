@@ -59,7 +59,9 @@ export class DeviceList {
   // Reçu via @Output (delete) de DeviceCard
   async onDelete(device: Device) {
     if (!device.id) return;
-    const ok = confirm(`Supprimer « ${device.name} » ?\nCette action est définitive.`);
+    const ok = confirm(
+      `Supprimer « ${device.name} » ?\nSes interventions seront aussi supprimées. Cette action est définitive.`
+    );
     if (!ok) return;
 
     this.deletingId.set(device.id);

@@ -2,6 +2,7 @@
   <a routerLink="/devices" class="brand">EnviroSense</a>
   <div class="links">
     <a routerLink="/devices" routerLinkActive="active">Appareils</a>
+    <a routerLink="/interventions" routerLinkActive="active">Interventions</a>
     <span class="email">{{ authService.user()?.email }}</span>
     <button type="button" class="btn ghost" (click)="logout()">Déconnexion</button>
   </div>

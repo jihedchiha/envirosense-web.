@@ -1,0 +1,64 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Interventions</h1>
+      <p>Journal de maintenance · {{ counts().todo }} à faire, {{ counts().done }} terminée(s)</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- [devices] / [intervention] / [saving] = @Input ; (save) / (cancel) = @Output -->
+    <app-intervention-form
+      [devices]="devices()"
+      [intervention]="editing()"
+      [saving]="saving()"
+      (save)="onSave($event)"
+      (cancel)="cancelEdit()" />
+
+    <div class="list">
+      <div class="filters">
+        @for (f of filters; track f.value) {
+          <button type="button" [class.active]="filter() === f.value" (click)="filter.set(f.value)">
+            {{ f.label }} ({{ counts()[f.value] }})
+          </button>
+        }
+      </div>
+
+      @if (actionError()) {
+        <p class="field-error">{{ actionError() }}</p>
+      }
+
+      @if (loading()) {
+        <p class="info">Chargement…</p>
+      } @else if (error()) {
+        <p class="field-error">{{ error() }}</p>
+      } @else {
+        @for (i of filtered(); track i.id) {
+          <article class="panel item" [class.done]="i.status === 'done'" [class.editing]="editing()?.id === i.id">
+            <div class="top">
+              <h3>{{ i.title }}</h3>
+              <span class="status" [class.done]="i.status === 'done'">
+                {{ i.status === 'done' ? 'Terminée' : 'À faire' }}
+              </span>
+            </div>
+            <p class="meta">{{ formatDate(i.date) }} · {{ deviceLabel(i.deviceId) }}</p>
+            @if (i.description) {
+              <p class="desc">{{ i.description }}</p>
+            }
+            <div class="actions">
+              <button type="button" class="btn ghost" [disabled]="busyId() === i.id" (click)="toggleStatus(i)">
+                {{ i.status === 'todo' ? '✓ Marquer terminée' : '↺ Remettre à faire' }}
+              </button>
+              <button type="button" class="btn ghost" [disabled]="busyId() === i.id" (click)="startEdit(i)">Modifier</button>
+              <button type="button" class="btn danger" [disabled]="busyId() === i.id" (click)="remove(i)">Supprimer</button>
+            </div>
+          </article>
+        } @empty {
+          <p class="info">
+            {{ filter() === 'all' ? 'Aucune intervention pour l’instant.' : 'Aucune intervention dans cette catégorie.' }}
+          </p>
+        }
+      }
+    </div>
+  </div>
+</section>

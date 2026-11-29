@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
-  collection, addDoc, doc, getDoc, updateDoc, deleteDoc,
-  onSnapshot, query, orderBy
+  collection, addDoc, doc, getDoc, getDocs, updateDoc,
+  onSnapshot, query, orderBy, where, writeBatch
 } from 'firebase/firestore';
 import { firestore } from '../firebase-data';
 import { Device } from '../models/device.model';
@@ -38,8 +38,17 @@ export class InventoryService {
     return updateDoc(doc(firestore, 'devices', id), { ...data });
   }
 
-  // DELETE
-  delete(id: string) {
-    return deleteDoc(doc(firestore, 'devices', id));
+  // DELETE en cascade : l'appareil ET ses interventions, en une seule opération.
+  // writeBatch est atomique : soit tout est supprimé, soit rien (pas d'intervention orpheline).
+  // Renvoie le nombre d'interventions supprimées.
+  async delete(id: string): Promise<number> {
+    const linked = await getDocs(
+      query(collection(firestore, 'interventions'), where('deviceId', '==', id))
+    );
+    const batch = writeBatch(firestore);
+    linked.forEach((d) => batch.delete(d.ref));
+    batch.delete(doc(firestore, 'devices', id));
+    await batch.commit();
+    return linked.size;
   }
 }

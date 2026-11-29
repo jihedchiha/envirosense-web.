@@ -1,0 +1,15 @@
+:host { display: block; }
+
+.form { display: flex; flex-direction: column; gap: 16px; }
+.form h2 { margin: 0; font-size: 18px; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 420px) {
+  .row { grid-template-columns: 1fr; }
+}
+
+textarea { resize: vertical; }
+.hint { margin: 0; color: #ffcb6b; font-size: 14px; }
+.hint a { color: #4c8dff; text-decoration: underline; }
+
+.actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
