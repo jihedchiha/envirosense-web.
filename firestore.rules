@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Fonctions utilitaires ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Texte de longueur comprise entre min et max
+    function text(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    // createdAt ne doit jamais changer lors d'une modification
+    function createdAtUnchanged() {
+      return request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // ---------- Collection devices ----------
+    function validDevice(d) {
+      return d.keys().hasAll(['name', 'room', 'city', 'rtdbId', 'description', 'createdAt'])
+        && d.keys().hasOnly(['name', 'room', 'city', 'rtdbId', 'description', 'createdAt'])
+        && text(d.name, 3, 50)
+        && text(d.room, 1, 30)
+        && text(d.city, 1, 50)
+        && d.rtdbId is string && d.rtdbId.matches('^[A-Za-z0-9_-]{1,40}$')
+        && text(d.description, 0, 200)
+        && d.createdAt is number;
+    }
+
+    match /devices/{deviceId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validDevice(request.resource.data);
+      allow update: if signedIn() && validDevice(request.resource.data) && createdAtUnchanged();
+      allow delete: if signedIn();
+    }
+
+    // ---------- Collection interventions ----------
+    function validIntervention(i) {
+      return i.keys().hasAll(['deviceId', 'title', 'description', 'date', 'status', 'createdAt'])
+        && i.keys().hasOnly(['deviceId', 'title', 'description', 'date', 'status', 'createdAt'])
+        && text(i.deviceId, 1, 100)
+        && text(i.title, 3, 80)
+        && text(i.description, 0, 500)
+        && i.date is string && i.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && i.status in ['todo', 'done']
+        && i.createdAt is number;
+    }
+
+    match /interventions/{interventionId} {
+      allow read: if signedIn();
+      // À la création, l'appareil référencé doit exister (intégrité de la "clé étrangère")
+      allow create: if signedIn()
+        && validIntervention(request.resource.data)
+        && exists(/databases/$(database)/documents/devices/$(request.resource.data.deviceId));
+      allow update: if signedIn() && validIntervention(request.resource.data) && createdAtUnchanged();
+      allow delete: if signedIn();
+    }
+
+    // Tout le reste est interdit (règle par défaut de Firestore : refus)
+  }
+}
