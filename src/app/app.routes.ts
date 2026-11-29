@@ -9,10 +9,27 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () => import('./login/login').then((m) => m.Login)
   },
+  { path: '', pathMatch: 'full', redirectTo: 'devices' },
   {
-    path: '',
+    path: 'devices',
+    canActivate: [authGuard],
+    loadComponent: () => import('./device-list/device-list').then((m) => m.DeviceList)
+  },
+  {
+    // Placée avant 'devices/:id' pour que "new" ne soit pas pris pour un id
+    path: 'devices/new',
+    canActivate: [authGuard],
+    loadComponent: () => import('./device-form/device-form').then((m) => m.DeviceForm)
+  },
+  {
+    path: 'devices/:id/edit',
+    canActivate: [authGuard],
+    loadComponent: () => import('./device-form/device-form').then((m) => m.DeviceForm)
+  },
+  {
+    path: 'devices/:id',
     canActivate: [authGuard],
     loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard)
   },
-  { path: '**', redirectTo: '' }
+  { path: '**', redirectTo: 'devices' }
 ];

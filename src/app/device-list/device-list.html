@@ -1,0 +1,49 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Appareils</h1>
+      <p>{{ devices().length }} appareil(s) enregistré(s)</p>
+    </div>
+    <a routerLink="/devices/new" class="btn primary">+ Ajouter un appareil</a>
+  </header>
+
+  <input
+    type="search"
+    class="search"
+    placeholder="Rechercher par nom, salle, ville ou ID…"
+    [value]="search()"
+    (input)="onSearch($event)" />
+
+  @if (loading()) {
+    <p class="info">Chargement…</p>
+  } @else if (error()) {
+    <p class="field-error">{{ error() }}</p>
+  } @else {
+    <div class="grid">
+      @for (d of filtered(); track d.id) {
+        <article class="panel device">
+          <div class="top">
+            <h2>{{ d.name }}</h2>
+            <span class="badge">{{ d.rtdbId }}</span>
+          </div>
+          <p class="meta">Salle {{ d.room }} · {{ d.city }}</p>
+          @if (d.description) {
+            <p class="desc">{{ d.description }}</p>
+          }
+          <div class="actions">
+            <a [routerLink]="['/devices', d.id]" class="btn primary">Voir</a>
+            <a [routerLink]="['/devices', d.id, 'edit']" class="btn ghost">Modifier</a>
+          </div>
+        </article>
+      } @empty {
+        <p class="info">
+          @if (search()) {
+            Aucun appareil ne correspond à « {{ search() }} ».
+          } @else {
+            Aucun appareil pour l'instant. Ajoute ton premier ESP32 !
+          }
+        </p>
+      }
+    </div>
+  }
+</section>

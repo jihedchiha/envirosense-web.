@@ -13,11 +13,13 @@ export class InventoryService {
   private col = collection(firestore, 'devices');
 
   // READ : écoute toute la collection en temps réel
-  watchAll(callback: (devices: Device[]) => void) {
+  watchAll(callback: (devices: Device[]) => void, onError?: (e: Error) => void) {
     const q = query(this.col, orderBy('createdAt', 'desc'));
-    return onSnapshot(q, (snap) => {
-      callback(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Device) })));
-    });
+    return onSnapshot(
+      q,
+      (snap) => callback(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Device) }))),
+      (e) => onError?.(e)
+    );
   }
 
   // READ : un seul appareil

@@ -1,0 +1,59 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>{{ isEdit ? "Modifier l'appareil" : 'Nouvel appareil' }}</h1>
+      <p>{{ isEdit ? 'Mets à jour les informations de l’ESP32' : 'Enregistre un nouvel ESP32 dans le parc' }}</p>
+    </div>
+    <a routerLink="/devices" class="btn ghost">← Retour</a>
+  </header>
+
+  @if (loading()) {
+    <p class="info">Chargement…</p>
+  } @else {
+    <form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label class="form-field" [class.invalid]="errorFor('name')">
+        Nom *
+        <input formControlName="name" placeholder="Capteur salle de cours" />
+        @if (errorFor('name'); as msg) { <span class="field-error">{{ msg }}</span> }
+      </label>
+
+      <div class="row">
+        <label class="form-field" [class.invalid]="errorFor('room')">
+          Salle *
+          <input formControlName="room" placeholder="B12" />
+          @if (errorFor('room'); as msg) { <span class="field-error">{{ msg }}</span> }
+        </label>
+
+        <label class="form-field" [class.invalid]="errorFor('city')">
+          Ville *
+          <input formControlName="city" placeholder="Sousse" />
+          @if (errorFor('city'); as msg) { <span class="field-error">{{ msg }}</span> }
+        </label>
+      </div>
+
+      <label class="form-field" [class.invalid]="errorFor('rtdbId')">
+        ID Realtime Database *
+        <input formControlName="rtdbId" placeholder="esp32_01" />
+        <small class="hint">Doit correspondre au nœud devices/&lt;id&gt; écrit par l'ESP32</small>
+        @if (errorFor('rtdbId'); as msg) { <span class="field-error">{{ msg }}</span> }
+      </label>
+
+      <label class="form-field" [class.invalid]="errorFor('description')">
+        Description
+        <textarea formControlName="description" rows="3" placeholder="Optionnel"></textarea>
+        @if (errorFor('description'); as msg) { <span class="field-error">{{ msg }}</span> }
+      </label>
+
+      @if (error()) {
+        <p class="field-error">{{ error() }}</p>
+      }
+
+      <div class="actions">
+        <a routerLink="/devices" class="btn ghost">Annuler</a>
+        <button type="submit" class="btn primary" [disabled]="saving()">
+          {{ saving() ? 'Enregistrement…' : (isEdit ? 'Enregistrer' : 'Ajouter') }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

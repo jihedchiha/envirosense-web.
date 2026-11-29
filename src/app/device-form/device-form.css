@@ -1,0 +1,12 @@
+.form { display: flex; flex-direction: column; gap: 18px; max-width: 640px; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 520px) {
+  .row { grid-template-columns: 1fr; }
+}
+
+textarea { resize: vertical; }
+.hint { color: #6b7385; font-size: 12px; }
+
+.actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.info { color: #8a94a6; text-align: center; padding: 24px 0; }
